@@ -1,0 +1,31 @@
+# Окружение
+venv/
+.venv/
+
+# Python мусор
+__pycache__/
+*.pyc
+
+# Папка с данными
+data/
+
+# Сгенерированные результаты
+submission*.csv
+validation*.csv
+mase_by_sku.csv
+
+# Модели
+*.pkl
+*.joblib
+models/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
