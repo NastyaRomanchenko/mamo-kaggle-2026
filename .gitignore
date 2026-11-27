@@ -9,10 +9,10 @@ __pycache__/
 # Папка с данными
 data/
 
-# Сгенерированные результаты
-submission*.csv
-validation*.csv
-mase_by_sku.csv
+# Результаты и сгенерированные файлы
+results/
+output/
+*.csv
 
 # Модели
 *.pkl
