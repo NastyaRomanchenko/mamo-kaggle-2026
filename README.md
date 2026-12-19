@@ -15,7 +15,7 @@
 **Метрика:** WAPE (Weighted Absolute Percentage Error) — чем меньше, тем лучше.
 
 
-### Требования
+## Требования
 - Python 3.10+
 - **Платформа:** Linux (Ubuntu 20.04+)
 - **Альтернатива:** Windows 10/11 (PowerShell 5.1+) или macOS
