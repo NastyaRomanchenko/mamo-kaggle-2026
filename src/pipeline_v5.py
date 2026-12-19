@@ -121,13 +121,13 @@ def eval_on_cutoff(train_df, cutoff, weights, alpha):
 
 # === ГЛАВНЫЙ ПРОЦЕСС ===
 print("=" * 60)
-print("🚀 PIPELINE V5 — SEASONAL BLEND + TREND")
+print(" PIPELINE V5 — SEASONAL BLEND + TREND")
 print("=" * 60)
 
 train = pd.read_csv('data/train.csv')
 test = pd.read_csv('data/test.csv')
 
-print(f"\n📊 Данные:")
+print(f"\n Данные:")
 print(f"   Train: {train.shape[0]} SKU × {len([c for c in train.columns if c[:2] == '20'])} месяцев")
 print(f"   Test:  {test.shape[0]} строк")
 
@@ -139,7 +139,7 @@ WEIGHTS = {1: 0.45, 2: 0.65, 3: 0.70}
 ALPHAS_TO_TRY = [0.25, 0.30, 0.40, 0.50, 0.60]
 
 # === Шаг 1: Подбор alpha на валидации ===
-print("\n🔍 Подбор оптимального alpha на cutoff 2021-08...")
+print("\n Подбор оптимального alpha на cutoff 2021-08...")
 best_alpha = 0.30
 best_wape = float('inf')
 
@@ -150,16 +150,16 @@ for alpha in ALPHAS_TO_TRY:
         best_wape = wape
         best_alpha = alpha
 
-print(f"\n✅ Лучший alpha={best_alpha:.2f} (WAPE={best_wape:.4f})")
+print(f"\n Лучший alpha={best_alpha:.2f} (WAPE={best_wape:.4f})")
 
 # === Шаг 2: Проверка на других cutoff ===
-print("\n📋 Проверка на разных cutoff:")
+print("\n Проверка на разных cutoff:")
 for cutoff in ['2020-11', '2021-05', '2021-08']:
     wape = eval_on_cutoff(train, cutoff, WEIGHTS, best_alpha)
     print(f"   cutoff={cutoff}: WAPE={wape:.4f}")
 
 # === Шаг 3: Создание финального submission ===
-print(f"\n🎯 Создаём финальный submission (alpha={best_alpha:.2f})...")
+print(f"\n Создаём финальный submission (alpha={best_alpha:.2f})...")
 submission = create_submission(train, test, WEIGHTS, best_alpha)
 
 # === Шаг 4: Проверки ===
@@ -167,7 +167,7 @@ assert submission.shape[0] == 4968, f"❌ Строк: {submission.shape[0]} (н�
 assert list(submission.columns) == ['id', 'prediction'], "❌ Неверные столбцы"
 assert not submission['prediction'].isna().any(), "❌ Есть NaN"
 
-print(f"\n✅ Проверки пройдены:")
+print(f"\n Проверки пройдены:")
 print(f"   Строк: {len(submission)}")
 print(f"   Мин: {submission['prediction'].min():.2f}")
 print(f"   Макс: {submission['prediction'].max():.2f}")
@@ -177,5 +177,89 @@ print(f"   Нулевых: {(submission['prediction'] == 0).sum()}")
 # === Шаг 5: Сохранение ===
 os.makedirs('results', exist_ok=True)
 submission.to_csv('results/submission.csv', index=False)
-print(f"\n💾 Сохранено: results/submission.csv")
+print(f"\n Сохранено: results/submission.csv")
 print("=" * 60)
+
+# === Шаг 6: Расчёт WAPE и MASE для REPORT.md ===
+
+# def calculate_metrics(train_df, cutoff, weights, alpha):
+
+#     months = sorted([c for c in train_df.columns if c[:2] == '20'])
+#     hist_cols = [c for c in months if c <= cutoff]
+#     holdout_cols = [c for c in months if c > cutoff][:3]
+
+#     mase_values = []
+
+#     for _, row in train_df.iterrows():
+
+#         # История продаж
+#         history = np.array([safe_val(row[c]) for c in hist_cols])
+
+#         # Средняя ошибка сезонного наивного прогноза
+#         scale = np.mean(np.abs(history[12:] - history[:-12]))
+
+#         if scale == 0:
+#             continue
+
+#         R3 = compute_R3(row, hist_cols)
+#         last = safe_val(row[hist_cols[-1]])
+
+#         errors = []
+
+#         for h, month in enumerate(holdout_cols, 1):
+
+#             year = int(month[:4])
+#             mm = month[5:]
+
+#             sales_1y = safe_val(row.get(f"{year-1}-{mm}", 0))
+#             sales_2y = safe_val(row.get(f"{year-2}-{mm}", 0))
+
+#             seasonal = (sales_1y + sales_2y) / 2
+
+#             w = weights[h]
+
+#             pred = w * seasonal * (R3 ** alpha) + (1 - w) * last
+#             pred = max(0.0, pred)
+
+#             actual = safe_val(row[month])
+
+#             errors.append(abs(actual - pred))
+
+#         # MASE для отдельного SKU
+#         mase = np.mean(errors) / scale
+#         mase_values.append(mase)
+
+#     mase_values = np.array(mase_values)
+
+#     # Используем существующую функцию расчёта WAPE
+#     wape = eval_on_cutoff(train_df, cutoff, weights, alpha)
+
+#     return {
+#         'Cutoff': cutoff,
+#         'WAPE (%)': round(wape * 100, 3),
+#         'Средняя MASE': round(np.mean(mase_values), 3),
+#         'Медиана MASE': round(np.median(mase_values), 3),
+#         'MASE < 1 (%)': round(
+#             (mase_values < 1).mean() * 100, 2
+#         )
+#     }
+
+
+# # Расчёт метрик на трёх периодах
+# metrics = pd.DataFrame([
+#     calculate_metrics(train, cutoff, WEIGHTS, best_alpha)
+#     for cutoff in ['2020-11', '2021-05', '2021-08']
+# ])
+
+# print("\n=== МЕТРИКИ ДЛЯ REPORT.md ===")
+# print(f"Лучший alpha: {best_alpha}")
+# print(metrics.to_string(index=False))
+
+# # Сохранение таблицы
+# metrics.to_csv(
+#     'results/metrics.csv',
+#     index=False,
+#     encoding='utf-8-sig'
+# )
+
+# print("\nСохранено: results/metrics.csv")
