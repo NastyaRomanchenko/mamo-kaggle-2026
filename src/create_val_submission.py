@@ -1,4 +1,8 @@
-﻿import argparse
+"""
+create_val_submission.py — создание validation файлов для проверки на cutoff
+Использование: python src/create_val_submission.py --cutoff 2021-08
+"""
+import argparse
 import os
 import numpy as np
 import pandas as pd
